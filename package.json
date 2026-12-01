@@ -1,0 +1,34 @@
+{
+  "name": "shopmate-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI customer-support agent for an e-commerce store: Claude tool calling + RAG over store policies, with evals and an agent trace UI.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval": "node --env-file-if-exists=.env.local --import tsx evals/run.ts",
+    "kb": "node scripts/build-kb.mjs",
+    "predev": "npm run kb",
+    "prebuild": "npm run kb",
+    "pretest": "npm run kb",
+    "preeval": "npm run kb",
+    "pretypecheck": "npm run kb"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

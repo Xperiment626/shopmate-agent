@@ -1,0 +1,65 @@
+[
+  {
+    "id": "SM-1001",
+    "email": "ana.torres@example.com",
+    "status": "delivered",
+    "placedDaysAgo": 12,
+    "deliveredDaysAgo": 8,
+    "shippingMethod": "standard",
+    "carrier": "UPS",
+    "trackingNumber": "1Z999AA10123456784",
+    "items": [{ "sku": "AUD-100", "qty": 1 }, { "sku": "ACC-520", "qty": 1 }]
+  },
+  {
+    "id": "SM-1002",
+    "email": "david.kim@example.com",
+    "status": "shipped",
+    "placedDaysAgo": 3,
+    "shippedDaysAgo": 2,
+    "shippingMethod": "standard",
+    "carrier": "USPS",
+    "trackingNumber": "9400111899223344556677",
+    "items": [{ "sku": "WRB-300", "qty": 1 }]
+  },
+  {
+    "id": "SM-1003",
+    "email": "maria.lopez@example.com",
+    "status": "processing",
+    "placedDaysAgo": 0,
+    "shippingMethod": "express",
+    "items": [{ "sku": "HOM-410", "qty": 2 }]
+  },
+  {
+    "id": "SM-1004",
+    "email": "john.smith@example.com",
+    "status": "delivered",
+    "placedDaysAgo": 50,
+    "deliveredDaysAgo": 45,
+    "shippingMethod": "standard",
+    "carrier": "FedEx",
+    "trackingNumber": "612999AA1234",
+    "items": [{ "sku": "AUD-200", "qty": 1 }]
+  },
+  {
+    "id": "SM-1005",
+    "email": "lucia.vera@example.com",
+    "status": "delivered",
+    "placedDaysAgo": 9,
+    "deliveredDaysAgo": 5,
+    "shippingMethod": "standard",
+    "carrier": "UPS",
+    "trackingNumber": "1Z999AA10987654321",
+    "items": [{ "sku": "ACC-510", "qty": 1 }, { "sku": "HOM-430", "qty": 1 }, { "sku": "AUD-100", "qty": 1 }]
+  },
+  {
+    "id": "SM-1006",
+    "email": "peter.brown@example.com",
+    "status": "shipped",
+    "placedDaysAgo": 18,
+    "shippedDaysAgo": 16,
+    "shippingMethod": "standard",
+    "carrier": "USPS",
+    "trackingNumber": "9400111899220000111122",
+    "items": [{ "sku": "HOM-410", "qty": 1 }]
+  }
+]

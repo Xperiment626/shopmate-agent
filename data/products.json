@@ -1,0 +1,9 @@
+[
+  { "sku": "AUD-100", "name": "Aria Wireless Earbuds", "category": "audio", "price": 89.0, "stock": 42, "finalSale": false },
+  { "sku": "AUD-200", "name": "Aria Pro Noise-Cancelling Headphones", "category": "audio", "price": 249.0, "stock": 0, "restockInDays": 9, "finalSale": false },
+  { "sku": "WRB-300", "name": "Pulse Fitness Watch", "category": "wearables", "price": 179.0, "stock": 7, "finalSale": false },
+  { "sku": "HOM-410", "name": "Glow Smart Lamp", "category": "home", "price": 59.0, "stock": 120, "finalSale": false },
+  { "sku": "ACC-510", "name": "Aria Replacement Ear Tips (3 pack)", "category": "accessories", "price": 12.0, "stock": 300, "finalSale": false, "personalCare": true },
+  { "sku": "ACC-520", "name": "USB-C Fast Charger 65W", "category": "accessories", "price": 39.0, "stock": 3, "finalSale": false },
+  { "sku": "HOM-430", "name": "Glow Light Strip 5m (Clearance)", "category": "home", "price": 19.0, "stock": 15, "finalSale": true }
+]
