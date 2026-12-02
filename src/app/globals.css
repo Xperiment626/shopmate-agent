@@ -160,6 +160,21 @@ h2 {
 .assistant .bubble {
   background: #f1efea;
   border-bottom-left-radius: 4px;
+  white-space: normal;
+}
+
+.assistant .bubble p {
+  margin: 0 0 8px;
+}
+
+.assistant .bubble p:last-child,
+.assistant .bubble ul:last-child {
+  margin-bottom: 0;
+}
+
+.assistant .bubble ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
 }
 
 .typing {

@@ -88,7 +88,7 @@ async function main() {
       const res = await runAgent({ client, history, model });
       tokensIn += res.usage.inputTokens;
       tokensOut += res.usage.outputTokens;
-      history.push({ role: "assistant", content: res.reply });
+      history.push({ role: "assistant", content: res.reply, toolMessages: res.toolMessages });
       const tools = res.trace.flatMap((s) => (s.type === "tool" ? [s.name] : []));
       const fails = check(turn.expect, tools, res.reply);
       if (turn.expect.judge) {

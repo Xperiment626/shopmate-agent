@@ -13,6 +13,12 @@ import { executeTool, TOOLS } from "./tools";
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;
+  /**
+   * Tool calls and results that led to this assistant reply. Replaying them on
+   * the next request lets the model remember what it already verified (e.g. a
+   * return's eligibility) instead of only seeing its own text.
+   */
+  toolMessages?: Anthropic.Messages.MessageParam[];
 }
 
 export type TraceStep =
@@ -25,6 +31,8 @@ export interface AgentResult {
   usage: { inputTokens: number; outputTokens: number };
   totalMs: number;
   stoppedBy: "answer" | "max_steps" | "refusal" | "max_tokens";
+  /** The tool_use / tool_result messages produced in this run (for the next turn). */
+  toolMessages: Anthropic.Messages.MessageParam[];
 }
 
 export interface LlmClient {
@@ -46,15 +54,29 @@ export const DEFAULT_MODEL = "claude-haiku-5-5";
 const MAX_TURNS = 12;
 const MAX_CHARS = 1500;
 
-/** Validate and trim untrusted chat history coming from the browser. */
-export function sanitizeHistory(raw: unknown): ChatTurn[] {
+type StateVerifier = (state: unknown) => Anthropic.Messages.MessageParam[] | null;
+
+/**
+ * Validate and trim untrusted chat history coming from the browser.
+ * Assistant turns may carry a signed `state` with their tool messages; it is
+ * only used if `verifyState` accepts the signature, so a client cannot inject
+ * fake tool results.
+ */
+export function sanitizeHistory(raw: unknown, verifyState?: StateVerifier): ChatTurn[] {
   if (!Array.isArray(raw)) throw new Error("messages must be an array");
   const turns = raw
     .filter(
-      (m): m is ChatTurn =>
+      (m): m is ChatTurn & { state?: unknown } =>
         !!m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim() !== "",
     )
-    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }))
+    .map((m): ChatTurn => {
+      const turn: ChatTurn = { role: m.role, content: m.content.slice(0, MAX_CHARS) };
+      if (m.role === "assistant" && verifyState && m.state) {
+        const toolMessages = verifyState(m.state);
+        if (toolMessages?.length) turn.toolMessages = toolMessages;
+      }
+      return turn;
+    })
     .slice(-MAX_TURNS);
   // The API requires the conversation to start with a user turn and end with one.
   while (turns.length && turns[0].role !== "user") turns.shift();
@@ -70,7 +92,11 @@ export async function runAgent({
   now = new Date(),
 }: RunOptions): Promise<AgentResult> {
   const started = Date.now();
-  const messages: Anthropic.Messages.MessageParam[] = history.map((t) => ({ role: t.role, content: t.content }));
+  const messages: Anthropic.Messages.MessageParam[] = history.flatMap((t) => [
+    ...(t.toolMessages ?? []),
+    { role: t.role, content: t.content } as Anthropic.Messages.MessageParam,
+  ]);
+  const firstNew = messages.length;
   const trace: TraceStep[] = [];
   const usage = { inputTokens: 0, outputTokens: 0 };
 
@@ -108,6 +134,7 @@ export async function runAgent({
         usage,
         totalMs: Date.now() - started,
         stoppedBy,
+        toolMessages: messages.slice(firstNew),
       };
     }
 
@@ -135,5 +162,6 @@ export async function runAgent({
     usage,
     totalMs: Date.now() - started,
     stoppedBy: "max_steps",
+    toolMessages: [],
   };
 }

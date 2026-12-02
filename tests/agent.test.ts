@@ -97,6 +97,36 @@ describe("runAgent", () => {
   });
 });
 
+describe("multi-turn memory", () => {
+  it("returns this run's tool messages and replays earlier ones before the assistant text", async () => {
+    const first = fakeClient([
+      {
+        stop: "tool_use",
+        content: [{ type: "tool_use", id: "tu_1", name: "check_product_availability", input: { query: "lamp" } } as Block],
+      },
+      { stop: "end_turn", content: [{ type: "text", text: "The Glow lamp is in stock." } as Block] },
+    ]);
+    const r1 = await runAgent({ client: first.client, history: [{ role: "user", content: "lamp?" }], now });
+    expect(r1.toolMessages).toHaveLength(2);
+    expect(r1.toolMessages[0].role).toBe("assistant");
+    expect(r1.toolMessages[1].role).toBe("user");
+
+    const second = fakeClient([{ stop: "end_turn", content: [{ type: "text", text: "Great." } as Block] }]);
+    await runAgent({
+      client: second.client,
+      history: [
+        { role: "user", content: "lamp?" },
+        { role: "assistant", content: r1.reply, toolMessages: r1.toolMessages },
+        { role: "user", content: "thanks" },
+      ],
+      now,
+    });
+    const sent = second.calls[0].messages;
+    expect(sent.map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant", "user"]);
+    expect(sent[3].content).toBe("The Glow lamp is in stock.");
+  });
+});
+
 describe("sanitizeHistory", () => {
   it("drops invalid turns, trims long ones and requires a final user turn", () => {
     const turns = sanitizeHistory([

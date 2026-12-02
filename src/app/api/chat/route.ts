@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { DEFAULT_MODEL, runAgent, sanitizeHistory } from "@/lib/agent";
 import { clientIp, DEMO_LIMITS, RateLimiter } from "@/lib/limits";
+import { signState, verifyState } from "@/lib/state";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
   let history;
   try {
     const body = await req.json();
-    history = sanitizeHistory(body?.messages);
+    history = sanitizeHistory(body?.messages, verifyState);
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Invalid request" }, { status: 400 });
   }
@@ -51,7 +52,8 @@ export async function POST(req: Request) {
         totalMs: result.totalMs,
       }),
     );
-    return NextResponse.json(result);
+    const { toolMessages, ...publicResult } = result;
+    return NextResponse.json({ ...publicResult, state: signState(toolMessages) });
   } catch (err) {
     const status = err instanceof Anthropic.APIError && err.status ? err.status : 500;
     console.error("agent_error", err);

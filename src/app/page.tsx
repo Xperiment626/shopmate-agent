@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { AgentResult, ChatTurn, TraceStep } from "@/lib/agent";
+import type { AgentResult, TraceStep } from "@/lib/agent";
+
+// `state` is the server-signed tool context of an assistant turn; the browser
+// stores it and sends it back untouched.
+type UiTurn = { role: "user" | "assistant"; content: string; state?: string };
 
 const SAMPLES = [
   "Where is my order SM-1002? My email is david.kim@example.com",
@@ -29,7 +33,7 @@ interface RunMeta {
 }
 
 export default function Home() {
-  const [messages, setMessages] = useState<ChatTurn[]>([]);
+  const [messages, setMessages] = useState<UiTurn[]>([]);
   const [runs, setRuns] = useState<RunMeta[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -56,8 +60,8 @@ export default function Home() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Request failed");
-      const result = data as AgentResult;
-      setMessages([...next, { role: "assistant", content: result.reply }]);
+      const result = data as AgentResult & { state?: string };
+      setMessages([...next, { role: "assistant", content: result.reply, state: result.state }]);
       setRuns((r) => [...r, { trace: result.trace, usage: result.usage, totalMs: result.totalMs, stoppedBy: result.stoppedBy }]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
@@ -108,7 +112,7 @@ export default function Home() {
             )}
             {messages.map((m, i) => (
               <div key={i} className={`msg ${m.role}`}>
-                <div className="bubble">{m.content}</div>
+                <div className="bubble">{m.role === "assistant" ? <RichText text={m.content} /> : m.content}</div>
               </div>
             ))}
             {loading && (
@@ -199,6 +203,30 @@ export default function Home() {
       </section>
     </main>
   );
+}
+
+/** Minimal, safe rendering of the Markdown the model tends to use: **bold** and "- " lists. */
+function RichText({ text }: { text: string }) {
+  const inline = (line: string) =>
+    line.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+      part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
+    );
+  const blocks: React.ReactNode[] = [];
+  let list: string[] = [];
+  const flush = () => {
+    if (list.length) blocks.push(<ul key={`l${blocks.length}`}>{list.map((li, i) => <li key={i}>{inline(li)}</li>)}</ul>);
+    list = [];
+  };
+  for (const line of text.split("\n")) {
+    const m = line.match(/^\s*[-*•]\s+(.*)/);
+    if (m) list.push(m[1]);
+    else {
+      flush();
+      if (line.trim()) blocks.push(<p key={`p${blocks.length}`}>{inline(line)}</p>);
+    }
+  }
+  flush();
+  return <>{blocks}</>;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
