@@ -41,9 +41,10 @@ export interface RunOptions {
   now?: Date;
 }
 
-export const DEFAULT_MODEL = "claude-sonnet-5-5";
-const MAX_TURNS = 20;
-const MAX_CHARS = 4000;
+// Haiku keeps the public demo cheap; set ANTHROPIC_MODEL to use a larger model.
+export const DEFAULT_MODEL = "claude-haiku-5-5";
+const MAX_TURNS = 12;
+const MAX_CHARS = 1500;
 
 /** Validate and trim untrusted chat history coming from the browser. */
 export function sanitizeHistory(raw: unknown): ChatTurn[] {
@@ -65,7 +66,7 @@ export async function runAgent({
   client,
   history,
   model = DEFAULT_MODEL,
-  maxSteps = 6,
+  maxSteps = 5,
   now = new Date(),
 }: RunOptions): Promise<AgentResult> {
   const started = Date.now();
@@ -77,7 +78,7 @@ export async function runAgent({
     const t0 = Date.now();
     const res = await client.messages.create({
       model,
-      max_tokens: 1024,
+      max_tokens: 600,
       system: systemPrompt(now),
       tools: TOOLS,
       messages,

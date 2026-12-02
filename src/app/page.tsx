@@ -134,7 +134,7 @@ export default function Home() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type a message… (English or Spanish)"
-              maxLength={4000}
+              maxLength={1500}
               aria-label="Message"
             />
             <button type="submit" disabled={loading || !input.trim()}>

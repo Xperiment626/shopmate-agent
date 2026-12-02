@@ -1,11 +1,17 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { DEFAULT_MODEL, runAgent, sanitizeHistory } from "@/lib/agent";
+import { clientIp, DEMO_LIMITS, RateLimiter } from "@/lib/limits";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+const limiter = new RateLimiter(DEMO_LIMITS);
+
 export async function POST(req: Request) {
+  if (process.env.CHAT_DISABLED === "true") {
+    return NextResponse.json({ error: "The demo chat is paused right now." }, { status: 503 });
+  }
   if (!process.env.ANTHROPIC_API_KEY) {
     return NextResponse.json(
       { error: "ANTHROPIC_API_KEY is not set. Copy .env.example to .env.local and add your key." },
@@ -19,6 +25,15 @@ export async function POST(req: Request) {
     history = sanitizeHistory(body?.messages);
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Invalid request" }, { status: 400 });
+  }
+
+  // Count only valid requests, right before spending tokens.
+  const limit = limiter.check(clientIp(req));
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: limit.reason },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
   }
 
   try {

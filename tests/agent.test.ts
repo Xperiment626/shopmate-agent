@@ -105,7 +105,7 @@ describe("sanitizeHistory", () => {
       { role: "user", content: "x".repeat(5000) },
     ]);
     expect(turns).toHaveLength(1);
-    expect(turns[0].content).toHaveLength(4000);
+    expect(turns[0].content).toHaveLength(1500);
     expect(() => sanitizeHistory([{ role: "assistant", content: "hi" }])).toThrow();
     expect(() => sanitizeHistory("nope")).toThrow();
   });

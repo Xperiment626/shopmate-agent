@@ -43,6 +43,7 @@ flowchart LR
 - **BM25 instead of embeddings, on purpose.** For about 20 policy sections it is instant, free, needs no extra API and is fully inspectable: the trace shows exactly which sections were retrieved. `rag.ts` is the single place to swap in a vector store when the knowledge base grows.
 - **Multilingual with an English knowledge base.** The tool description asks the model to search in English, and the system prompt has it reply in the customer's language.
 - **A stateless API.** The browser sends the chat history. The server validates it (roles, length, last turn from the user) and caps it at 20 turns and 4,000 characters per message.
+- **Cost guardrails for the public demo.** The demo defaults to Claude Haiku and caps replies at 600 tokens and 5 agent steps. History is limited to 12 turns of 1,500 characters. Each IP gets 8 requests per 10 minutes, and there is a daily request cap plus a `CHAT_DISABLED` kill switch (see `src/lib/limits.ts`). The hard ceiling is the prepaid API credit plus the spend limit in the Anthropic Console.
 - **Observability.** Each request logs one JSON line (tools used, tokens, latency, stop reason), and the UI shows the full trace.
 
 ## Run it
@@ -58,7 +59,7 @@ Use the demo orders listed in the UI (for example `SM-1001` / `ana.torres@exampl
 ## Tests and evals
 
 ```bash
-npm test          # 31 unit tests: retrieval quality, tools, guardrails, agent loop (no API key needed)
+npm test          # 33 unit tests: retrieval quality, tools, guardrails, agent loop (no API key needed)
 npm run eval      # 13 behavioral evals against the real model
 npm run eval -- return   # only the cases whose id contains "return"
 ```
