@@ -2,6 +2,8 @@
 
 An AI customer-support agent for an e-commerce store, built with **Next.js + TypeScript** and **Claude tool calling**.
 
+**Live demo:** https://shopmate-agent.vercel.app
+
 It answers policy questions from the store's own documents (RAG), looks up orders, checks stock, runs a guarded return flow and hands off to a human when it should. Every reply comes with a **trace** of each model call and tool run (inputs, outputs, tokens, latency), and the repo includes **unit tests** and an **eval suite** that grades the agent's behavior against the real model.
 
 ![ShopMate Agent UI](docs/screenshot.png)
