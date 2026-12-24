@@ -21,7 +21,7 @@
     "@anthropic-ai/sdk": "^1.16.0",
     "@vercel/functions": "^4.0.8",
     "botid": "^1.5.17",
-    "next": "^16.4.6",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
