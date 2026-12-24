@@ -51,8 +51,10 @@ export interface RunOptions {
 
 // Haiku keeps the public demo cheap; set ANTHROPIC_MODEL to use a larger model.
 export const DEFAULT_MODEL = "claude-haiku-5-5";
-const MAX_TURNS = 12;
-const MAX_CHARS = 1500;
+const MAX_TURNS = 8;
+const MAX_CHARS = 800;
+/** Replayed tool results are input tokens too: only the newest ones that fit are kept. */
+const MAX_TOOL_CHARS = 24_000;
 
 type StateVerifier = (state: unknown) => Anthropic.Messages.MessageParam[] | null;
 
@@ -78,6 +80,12 @@ export function sanitizeHistory(raw: unknown, verifyState?: StateVerifier): Chat
       return turn;
     })
     .slice(-MAX_TURNS);
+  let room = MAX_TOOL_CHARS;
+  for (const turn of [...turns].reverse()) {
+    if (!turn.toolMessages) continue;
+    room -= JSON.stringify(turn.toolMessages).length;
+    if (room < 0) delete turn.toolMessages;
+  }
   // The API requires the conversation to start with a user turn and end with one.
   while (turns.length && turns[0].role !== "user") turns.shift();
   if (!turns.length || turns[turns.length - 1].role !== "user") throw new Error("last message must be from the user");

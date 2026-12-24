@@ -135,8 +135,17 @@ describe("sanitizeHistory", () => {
       { role: "user", content: "x".repeat(5000) },
     ]);
     expect(turns).toHaveLength(1);
-    expect(turns[0].content).toHaveLength(1500);
+    expect(turns[0].content).toHaveLength(800);
     expect(() => sanitizeHistory([{ role: "assistant", content: "hi" }])).toThrow();
     expect(() => sanitizeHistory("nope")).toThrow();
+  });
+
+  it("keeps only the newest tool results that fit the budget", () => {
+    const verify = () => [{ role: "user" as const, content: "x".repeat(10_000) }];
+    const turns = sanitizeHistory(
+      [1, 2, 3].flatMap(() => [{ role: "user", content: "q" }, { role: "assistant", content: "a", state: "s" }]).concat({ role: "user", content: "last" }),
+      verify,
+    );
+    expect(turns.filter((t) => t.role === "assistant").map((t) => !!t.toolMessages)).toEqual([false, true, true]);
   });
 });
